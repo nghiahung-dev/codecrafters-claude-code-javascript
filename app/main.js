@@ -9,8 +9,7 @@ async function Read(filePath) {
 }
 
 async function Write(filePath, content) {
-  const data = await writeFile(filePath, content, "utf8");
-  return data
+  await writeFile(filePath, content, "utf8");
 }
 
 async function main() {
@@ -106,11 +105,11 @@ async function main() {
           content: data,
         });
       } else if (fnName === "Write") {
-        const data = await Write(fnArgs.file_path, fnArgs.content);
+        await Write(fnArgs.file_path, fnArgs.content);
         messages.push({
           role: "tool",
-          content: data,
           tool_call_id: tool.id,
+          content: fnArgs.content,
         });
       }
     }
