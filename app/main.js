@@ -15,7 +15,7 @@ async function Write(filePath, content) {
 }
 
 const execAsync = promisify(exec);
-async function Bash(command) {
+async function Bash(cmd) {
   console.log("command: ", cmd);
 
   const { stdout, stderr } = await execAsync(cmd);
