@@ -58,7 +58,7 @@ async function main() {
   const { message } = response.choices[0]
   console.log(message.content);
 
-  if (message.tool_calls) {
+  if (message.tool_calls && message.tool_calls.length > 0) {
     const tool = message.tool_calls[0];
     const fnName = tool.function.name;
     const fnArgs = JSON.parse(tool.function.arguments);
