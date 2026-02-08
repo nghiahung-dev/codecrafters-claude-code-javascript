@@ -56,7 +56,6 @@ async function main() {
   console.error("Logs from your program will appear here!");
 
   const { message } = response.choices[0]
-  console.log(message.content);
 
   if (message.tool_calls && message.tool_calls.length > 0) {
     const tool = message.tool_calls[0];
