@@ -65,6 +65,8 @@ async function main() {
       const data = await Read(fnArgs.file_path);
       console.log(data);
     }
+  } else {
+    console.log(message)
   }
 }
 
