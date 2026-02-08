@@ -66,7 +66,7 @@ async function main() {
       console.log(data);
     }
   } else {
-    console.log(message/content)
+    console.log(message.content)
   }
 }
 
