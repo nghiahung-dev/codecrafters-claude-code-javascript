@@ -1,7 +1,7 @@
 import OpenAI from "openai";
 import 'dotenv/config'
 
-import { readFile } from "fs/promises";
+import { readFile, writeFile } from "fs/promises";
 
 async function Read(filePath) {
   const content = await readFile(filePath, "utf8");
@@ -9,7 +9,7 @@ async function Read(filePath) {
 }
 
 async function Write(filePath, content) {
-  const data = await fs.writeFile(filePath, content, "utf8");
+  const data = await writeFile(filePath, content, "utf8");
   return data
 }
 
@@ -97,6 +97,7 @@ async function main() {
       const tool = message.tool_calls[0];
       const fnName = tool.function.name;
       const fnArgs = JSON.parse(tool.function.arguments);
+
       if (fnName === "Read") {
         const data = await Read(fnArgs.file_path);
         messages.push({
