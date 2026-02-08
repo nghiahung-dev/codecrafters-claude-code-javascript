@@ -8,6 +8,11 @@ async function Read(filePath) {
   return content;
 }
 
+async function Write(filePath, content) {
+  const data = await fs.writeFile(filePath, content, "utf8");
+  return data
+}
+
 async function main() {
   const [, , flag, prompt] = process.argv;
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -32,23 +37,46 @@ async function main() {
     const response = await client.chat.completions.create({
       model: "anthropic/claude-haiku-4.5",
       messages: messages,
-      tools: [{
-        "type": "function",
-        "function": {
-          "name": "Read",
-          "description": "Read and return the contents of a file",
-          "parameters": {
-            "type": "object",
-            "properties": {
-              "file_path": {
-                "type": "string",
-                "description": "The path to the file to read"
+      tools: [
+        {
+          "type": "function",
+          "function": {
+            "name": "Read",
+            "description": "Read and return the contents of a file",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "file_path": {
+                  "type": "string",
+                  "description": "The path to the file to read"
+                }
+              },
+              "required": ["file_path"]
+            }
+          }
+        },
+        {
+          "type": "function",
+          "function": {
+            "name": "Write",
+            "description": "Write content to a file",
+            "parameters": {
+              "type": "object",
+              "required": ["file_path", "content"],
+              "properties": {
+                "file_path": {
+                  "type": "string",
+                  "description": "The path of the file to write to"
+                },
+                "content": {
+                  "type": "string",
+                  "description": "The content to write to the file"
+                }
               }
-            },
-            "required": ["file_path"]
+            }
           }
         }
-      }],
+      ],
     });
 
     if (!response.choices || response.choices.length === 0) {
@@ -75,6 +103,13 @@ async function main() {
           role: "tool",
           tool_call_id: tool.id,
           content: data,
+        });
+      } else if (fnName === "Write") {
+        const data = await Write(fnArgs.file_path, fnArgs.content);
+        messages.push({
+          role: "tool",
+          content: data,
+          tool_call_id: tool.id,
         });
       }
     }
