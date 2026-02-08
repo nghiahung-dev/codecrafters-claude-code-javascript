@@ -1,6 +1,13 @@
 import OpenAI from "openai";
 import 'dotenv/config'
 
+import { readFile } from "fs/promises";
+
+async function Read(filePath) {
+  const content = await readFile(filePath, "utf8");
+  return content;
+}
+
 async function main() {
   const [, , flag, prompt] = process.argv;
   const apiKey = process.env.OPENROUTER_API_KEY;
@@ -48,8 +55,18 @@ async function main() {
   // You can use print statements as follows for debugging, they'll be visible when running tests.
   console.error("Logs from your program will appear here!");
 
-  // TODO: Uncomment the lines below to pass the first stage
-  console.log(response.choices[0].message.content);
+  const { message } = response.choices[0]
+  console.log(message.content);
+
+  if (message.tool_calls) {
+    const tool = message.tool_calls[0];
+    const fnName = tool.function.name;
+    const fnArgs = JSON.parse(tool.function.arguments);
+    if (fnName === "Read") {
+      const data = await Read(fnArgs.file_path);
+      console.log(data);
+    }
+  }
 }
 
 main();
